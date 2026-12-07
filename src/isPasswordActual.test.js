@@ -31,6 +31,22 @@ describe(`Function 'isPasswordActual':`, () => {
     expect(typeof result).toBe('string');
   });
 
+  it('should handle the first example', () => {
+    expect(isPasswordActual(2020, 6, 9)).toBe(
+      'Immediately change the password!',
+    );
+  });
+
+  it('should handle the second example', () => {
+    expect(isPasswordActual(2021, 6, 1)).toBe('Password is actual.');
+  });
+
+  it('should handle the third example', () => {
+    expect(isPasswordActual(2021, 5, 1)).toBe(
+      'You should change your password.',
+    );
+  });
+
   it('should return actual message if password was changed today', () => {
     expect(isPasswordActual(2021, 6, 10)).toBe('Password is actual.');
   });
