@@ -2,24 +2,48 @@
 
 describe(`Function 'isPasswordActual':`, () => {
   const isPasswordActual = require('./isPasswordActual');
-  const date = new Date(Date.now());
-  const today = {
-    year: date.getUTCFullYear(),
-    month: date.getMonth() + 1,
-    date: date.getDate(),
-  };
 
-  it(`should be declared`, () => {
+  beforeEach(() => {
+    jest.spyOn(Date, 'now').mockReturnValue(new Date(2021, 5, 10).getTime());
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should be declared', () => {
     expect(isPasswordActual).toBeInstanceOf(Function);
   });
 
-  it(`should return a string`, () => {});
+  it('should return a string', () => {
+    const result = isPasswordActual(2021, 6, 1);
 
-  it(`should ask to change the password if was changed a year ago`, () => {
-    const lastYear = isPasswordActual(today.year - 1, today.month, today.date);
-
-    expect(lastYear).toBe('Immediately change the password!');
+    expect(typeof result).toBe('string');
   });
 
-  // write more tests here
+  it('should return actual message if password was changed today', () => {
+    expect(isPasswordActual(2021, 6, 10)).toBe('Password is actual.');
+  });
+
+  it('should return actual message if 30 days have passed', () => {
+    expect(isPasswordActual(2021, 5, 11)).toBe('Password is actual.');
+  });
+
+  it('should ask to change password if 31 days have passed', () => {
+    expect(isPasswordActual(2021, 5, 10)).toBe(
+      'You should change your password.',
+    );
+  });
+
+  it('should ask to change password if 60 days have passed', () => {
+    expect(isPasswordActual(2021, 4, 11)).toBe(
+      'You should change your password.',
+    );
+  });
+
+  it('should immediately ask to change password if 61 days have passed', () => {
+    expect(isPasswordActual(2021, 4, 10)).toBe(
+      'Immediately change the password!',
+    );
+  });
 });
