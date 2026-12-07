@@ -2,13 +2,23 @@
 
 describe(`Function 'isPasswordActual':`, () => {
   const isPasswordActual = require('./isPasswordActual');
+  const RealDate = Date;
+  const fixedDate = new RealDate(2021, 5, 10);
 
   beforeEach(() => {
-    jest.spyOn(Date, 'now').mockReturnValue(new Date(2021, 5, 10).getTime());
+    global.Date = class extends RealDate {
+      constructor(...args) {
+        super(...(args.length ? args : [fixedDate.getTime()]));
+      }
+
+      static now() {
+        return fixedDate.getTime();
+      }
+    };
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    global.Date = RealDate;
   });
 
   it('should be declared', () => {
